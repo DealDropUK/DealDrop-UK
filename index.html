@@ -60,7 +60,8 @@ async function loadFeed(){
   $('feed-status').textContent=feedSource+' · '+deals.length+' verified offer records';
  }catch(e){
   deals=normalise(sampleDeals);feedSource='No live feed connected';
-  
+  <section class="note"><b>💡 DealDrop tip</b><p class="muted">Check the retailer's final price, delivery costs and offer terms before purchasing.</p></section>
+</main>
  }
  render();
 }
