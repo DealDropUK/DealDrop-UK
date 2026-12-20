@@ -63,7 +63,7 @@ async function loadFeed(){
   $('feed-status').textContent=feedSource+' · '+deals.length+' verified offer records';
  }catch(e){
   deals=normalise(sampleDeals);feedSource='No live feed connected';
-  $('feed-status').textContent='No live retailer feed connected yet. Publisher: add an approved deals.json feed.';
+  
  }
  render();
 }
