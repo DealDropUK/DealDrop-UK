@@ -51,7 +51,6 @@ function render(){
 }
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 async function loadFeed(){
- async function loadFeed(){
  try{
   const r=await fetch('./deals.json?ts='+Date.now(),{cache:'no-store'});
   if(!r.ok)throw new Error('No published feed yet');
@@ -59,7 +58,6 @@ async function loadFeed(){
   const data=await r.json();
   deals=normalise(data);
   feedSource='Live feed checked '+new Date().toLocaleTimeString('en-GB');
-
   $('feed-status').textContent=feedSource+' · '+deals.length+' offers loaded';
 
  }catch(e){
