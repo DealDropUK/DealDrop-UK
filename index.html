@@ -59,7 +59,10 @@ async function loadFeed(){
   const data=await r.json();deals=normalise(data);feedSource='Live feed checked '+new Date().toLocaleTimeString('en-GB');
   $('feed-status').textContent=feedSource+' · '+deals.length+' verified offer records';
  }catch(e){
-  deals=normalise(sampleDeals);feedSource='No live feed connected';
+  deals=normalise(sampleDeals);
+  feedSource='No live feed connected';
+  $('feed-status').textContent="We're preparing our latest offers. Please check back soon.";
+}
   <section class="note"><b>💡 DealDrop tip</b><p class="muted">Check the retailer's final price, delivery costs and offer terms before purchasing.</p></section>
 </main>
  }
