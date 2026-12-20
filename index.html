@@ -75,17 +75,7 @@ $('deals').addEventListener('click',async e=>{
  const c=e.target.closest('[data-copy]');if(c){const d=deals.find(x=>x.id===c.dataset.copy);try{await navigator.clipboard.writeText(d.code);notify('Voucher code copied: '+d.code)}catch{notify('Voucher code: '+d.code)}return}
  const out=e.target.closest('[data-out]');if(out){/* retailer link opens in a new tab; click is a local prototype metric only */let n=Number(localStorage.getItem('dd-clicks')||0)+1;localStorage.setItem('dd-clicks',String(n));}
 });
-function parseCSV(text){
- const lines=text.replace(/^\uFEFF/,'').split(/\r?\n/).filter(Boolean);if(lines.length<2)return [];
- const split=line=>{let out=[],v='',q=false;for(let i=0;i<line.length;i++){let c=line[i];if(c==='"'&&line[i+1]==='"'&&q){v+='"';i++}else if(c==='"')q=!q;else if(c===','&&!q){out.push(v);v=''}else v+=c}out.push(v);return out};
- const headers=split(lines.shift()).map(x=>x.trim());
- return lines.map(line=>{let a=split(line),o={};headers.forEach((h,i)=>o[h]=a[i]||'');return {id:o.id,title:o.title,merchant:o.merchant,url:o.url,category:o.category,discount:o.discount,price:o.price,oldPrice:o.oldPrice,code:o.code,expiresAt:o.expiresAt,description:o.description,emoji:o.emoji}});
-}
-$('feed-file').addEventListener('change',async e=>{
- const f=e.target.files[0];if(!f)return;
- try{const t=await f.text(),data=f.name.toLowerCase().endsWith('.csv')?parseCSV(t):JSON.parse(t);deals=normalise(data);$('feed-status').textContent='Imported '+deals.length+' valid offers from '+f.name+' (this device only)';render();notify('Imported '+deals.length+' offers')}catch(err){notify('Could not read that file. Check its format.')}
-});
-$('reset-feed').addEventListener('click',loadFeed);
+
 loadFeed();setInterval(loadFeed,30*60*1000);
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script>
