@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10295c"><meta name="description" content="Find verified UK shopping deals with DealDrop.">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>DealDrop — UK Deals</title>
+<style>
+:root{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#14213d;background:#f5f7fb}*{box-sizing:border-box}body{margin:0}header,.wrap{max-width:950px;margin:auto;padding:18px}header{display:flex;align-items:center;justify-content:space-between}.brand{font-size:26px;font-weight:900;letter-spacing:-1px}.brand span{color:#2870df}.tag{background:#e8efff;color:#16428c;padding:8px 12px;border-radius:30px;font-size:12px;font-weight:700}.hero{background:linear-gradient(130deg,#10295c,#2468c7);color:white;padding:25px;border-radius:22px;margin-bottom:18px}.hero small{color:#c9dcff;font-weight:800;letter-spacing:2px}.hero h1{font-size:32px;line-height:1.08;margin:12px 0}.hero p{color:#e2ecff;margin:0}.status{font-size:11px;color:#d9e7ff;margin-top:14px}input{width:100%;padding:13px;border:1px solid #dce2ed;border-radius:13px;font:inherit;background:white;margin-bottom:13px}.filters{display:flex;gap:8px;overflow:auto;padding:2px 0 15px}.filters button,.secondary{border:1px solid #dce2ed;background:white;border-radius:30px;padding:9px 14px;white-space:nowrap}.filters button.active{background:#142c5d;color:white;border-color:#142c5d}.heading{display:flex;justify-content:space-between;align-items:center}.heading h2{font-size:20px}.muted{color:#68758b;font-size:12px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.card{background:white;border:1px solid #e5e9f1;border-radius:18px;padding:15px}.top{display:flex;justify-content:space-between;align-items:start}.emoji{font-size:34px;background:#f2f5fb;border-radius:13px;padding:10px}.heart{border:0;background:transparent;font-size:23px;color:#62718a}.discount{display:inline-block;background:#eaf1ff;color:#2056ad;border-radius:30px;padding:5px 9px;font-size:11px;font-weight:800;margin-top:12px}.card h3{margin:10px 0 3px;font-size:16px}.price{font-weight:850;font-size:19px;margin-top:12px}.old{text-decoration:line-through;color:#8993a5;font-size:12px;font-weight:400;margin-left:6px}.actions{display:flex;gap:8px;margin-top:14px}.primary{border:0;background:#142c5d;color:white;border-radius:11px;padding:11px 12px;font-weight:750;flex:1}.secondary{font-size:12px}.note{background:white;border:1px solid #e5e9f1;padding:16px;border-radius:16px;margin-top:18px;font-size:13px}.disclosure{font-size:11px;color:#718096;text-align:center;padding:22px}.empty{text-align:center;padding:35px;color:#718096}.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#14213d;color:white;padding:12px 16px;border-radius:12px;font-size:13px;display:none;max-width:90vw}.admin{margin-top:16px;background:white;border:1px solid #e5e9f1;border-radius:16px;padding:15px}.admin summary{font-weight:750;cursor:pointer}.admin p{font-size:12px;color:#68758b}.admin button{border:1px solid #dce2ed;background:#fff;border-radius:10px;padding:9px 12px;font-weight:650}.admin label{display:inline-block;margin:8px 0;font-size:12px}.admin input[type=file]{margin-top:8px}.tiny{font-size:10px;color:#77839a}
+</style>
+</head>
+<body>
+<header><div><div class="brand">Deal<span>Drop</span>.</div><div class="muted">Your daily dose of savings</div></div><div class="tag">🇬🇧 UK deals</div></header>
+<main class="wrap">
+<section class="hero"><small>SPEND LESS. LIVE MORE.</small><h1>Great deals.<br>Better everyday.</h1><p>Discover offers and keep more money in your pocket.</p><div class="status" id="feed-status">Checking deal feed…</div></section>
+<input id="search" type="search" placeholder="Search deals, products..." aria-label="Search deals">
+<nav class="filters" id="filters" aria-label="Deal categories"></nav>
+<div class="heading"><h2 id="heading">Latest deals</h2><span class="muted" id="count"></span></div>
+<div class="grid" id="deals"></div><div class="empty" id="empty" hidden>No current deals found. Try another search.</div>
+<section class="note"><b>💡 DealDrop tip</b><p class="muted">Check the retailer's final price, delivery costs and offer terms before purchasing.</p></section>
+<details class="admin"><summary>Publisher tools — update deals</summary>
+<p>Upload a JSON or CSV file containing your approved affiliate offers. Or publish a <code>deals.json</code> file beside this app; DealDrop checks it on launch and every 30 minutes. Only use offers and tracking URLs approved for your affiliate account.</p>
+<label for="feed-file">Import a deals file</label><input id="feed-file" type="file" accept=".json,.csv,application/json,text/csv">
+<button id="reset-feed" type="button">Reload published feed</button>
+<p class="tiny">The importer runs in this browser. For automatic updates for every visitor, publish the updated deals.json to the same HTTPS site or connect an approved network feed through a server-side integration.</p>
+</details>
+</main>
+<footer class="disclosure">Some links may earn DealDrop a commission at no extra cost to you. Prices and availability can change; check the retailer before buying.</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+const $=id=>document.getElementById(id);
+const sampleDeals=[];
+let deals=[],category='All',saved=new Set(JSON.parse(localStorage.getItem('dd-saved')||'[]')),savedOnly=false,feedSource='Waiting for feed';
+const cats=['All','Technology','Fashion','Home','Food','Beauty','Sports','Other'];
+function notify(s){$('toast').textContent=s;$('toast').style.display='block';clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>$('toast').style.display='none',2600)}
+function validDeal(d){
+ return d && d.id!=null && typeof d.title==='string' && typeof d.merchant==='string' &&
+ typeof d.url==='string' && /^https:\/\/\S+$/i.test(d.url) &&
+ (!d.expiresAt || !Number.isNaN(Date.parse(d.expiresAt))) &&
+ (!d.price || typeof d.price==='string');
+}
+function normalise(data){
+ const rows=Array.isArray(data)?data:(data&&Array.isArray(data.deals)?data.deals:[]);
+ const now=Date.now();
+ return rows.filter(validDeal).filter(d=>!d.expiresAt||Date.parse(d.expiresAt)>now).map((d,i)=>({
+ id:String(d.id),cat:d.category||'Other',emoji:d.emoji||'🏷️',name:d.title,shop:d.merchant,
+ discount:d.discount||'Offer',price:d.price||'See retailer',old:d.oldPrice||'',
+ code:d.code||'',url:d.url,expiresAt:d.expiresAt||'',description:d.description||''
+ }));
+}
+function render(){
+ $('filters').innerHTML=cats.map(c=>`<button class="${c===category?'active':''}" data-cat="${c}">${c==='All'?'All deals':c}</button>`).join('')+`<button data-saved="1" class="${savedOnly?'active':''}">♥ Saved</button>`;
+ const q=$('search').value.toLowerCase();
+ const list=deals.filter(d=>(category==='All'||d.cat===category)&&(!savedOnly||saved.has(d.id))&&(`${d.name} ${d.shop} ${d.cat}`.toLowerCase().includes(q)));
+ $('heading').textContent=savedOnly?'Saved deals':'Latest deals';$('count').textContent=list.length+' offers';$('empty').hidden=list.length>0;
+ $('deals').innerHTML=list.map(d=>`<article class="card"><div class="top"><div class="emoji">${d.emoji}</div><button class="heart" data-save="${esc(d.id)}" aria-label="Save deal">${saved.has(d.id)?'♥':'♡'}</button></div><span class="discount">${esc(d.discount)}</span><h3>${esc(d.name)}</h3><div class="muted">${esc(d.shop)}</div><div class="price">${esc(d.price)} ${d.old?`<span class="old">${esc(d.old)}</span>`:''}</div>${d.description?`<p class="muted">${esc(d.description)}</p>`:''}${d.expiresAt?`<p class="tiny">Expires: ${new Date(d.expiresAt).toLocaleDateString('en-GB')}</p>`:''}<div class="actions"><a class="primary" style="text-align:center;text-decoration:none" href="${esc(d.url)}" target="_blank" rel="sponsored nofollow noopener" data-out="${esc(d.id)}">Shop deal ↗</a>${d.code?`<button class="secondary" data-copy="${esc(d.id)}">Copy code</button>`:''}</div></article>`).join('');
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+async function loadFeed(){
+ try{
+  const r=await fetch('./deals.json?ts='+Date.now(),{cache:'no-store'});
+  if(!r.ok)throw new Error('No published feed yet');
+  const data=await r.json();deals=normalise(data);feedSource='Live feed checked '+new Date().toLocaleTimeString('en-GB');
+  $('feed-status').textContent=feedSource+' · '+deals.length+' verified offer records';
+ }catch(e){
+  deals=normalise(sampleDeals);feedSource='No live feed connected';
+  $('feed-status').textContent='No live retailer feed connected yet. Publisher: add an approved deals.json feed.';
+ }
+ render();
+}
+$('filters').addEventListener('click',e=>{const c=e.target.closest('[data-cat]');if(c){category=c.dataset.cat;savedOnly=false;render()}if(e.target.closest('[data-saved]')){savedOnly=!savedOnly;render()}});
+$('search').addEventListener('input',render);
+$('deals').addEventListener('click',async e=>{
+ const s=e.target.closest('[data-save]');if(s){const id=s.dataset.save;saved.has(id)?saved.delete(id):saved.add(id);localStorage.setItem('dd-saved',JSON.stringify([...saved]));render();notify(saved.has(id)?'Deal saved':'Removed from saved');return}
+ const c=e.target.closest('[data-copy]');if(c){const d=deals.find(x=>x.id===c.dataset.copy);try{await navigator.clipboard.writeText(d.code);notify('Voucher code copied: '+d.code)}catch{notify('Voucher code: '+d.code)}return}
+ const out=e.target.closest('[data-out]');if(out){/* retailer link opens in a new tab; click is a local prototype metric only */let n=Number(localStorage.getItem('dd-clicks')||0)+1;localStorage.setItem('dd-clicks',String(n));}
+});
+function parseCSV(text){
+ const lines=text.replace(/^\uFEFF/,'').split(/\r?\n/).filter(Boolean);if(lines.length<2)return [];
+ const split=line=>{let out=[],v='',q=false;for(let i=0;i<line.length;i++){let c=line[i];if(c==='"'&&line[i+1]==='"'&&q){v+='"';i++}else if(c==='"')q=!q;else if(c===','&&!q){out.push(v);v=''}else v+=c}out.push(v);return out};
+ const headers=split(lines.shift()).map(x=>x.trim());
+ return lines.map(line=>{let a=split(line),o={};headers.forEach((h,i)=>o[h]=a[i]||'');return {id:o.id,title:o.title,merchant:o.merchant,url:o.url,category:o.category,discount:o.discount,price:o.price,oldPrice:o.oldPrice,code:o.code,expiresAt:o.expiresAt,description:o.description,emoji:o.emoji}});
+}
+$('feed-file').addEventListener('change',async e=>{
+ const f=e.target.files[0];if(!f)return;
+ try{const t=await f.text(),data=f.name.toLowerCase().endsWith('.csv')?parseCSV(t):JSON.parse(t);deals=normalise(data);$('feed-status').textContent='Imported '+deals.length+' valid offers from '+f.name+' (this device only)';render();notify('Imported '+deals.length+' offers')}catch(err){notify('Could not read that file. Check its format.')}
+});
+$('reset-feed').addEventListener('click',loadFeed);
+loadFeed();setInterval(loadFeed,30*60*1000);
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script>
+</body></html>
